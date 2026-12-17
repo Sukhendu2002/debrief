@@ -120,13 +120,17 @@ List-price estimates apply even to sessions covered by a subscription. Use `--pr
 - **File tools.** Claude Code and Gemini CLI file tools and Codex patches appear as **recorded** writes. A recorded failure suppresses the write. If the outcome or changed text is missing, the trace may have only the call or path as evidence.
 - **Shell commands.** Claude Code Bash results can include recorded file changes and diffs. For shell commands without recorded edits, the trace labels a redirect or another recognized write command as a **possible** write based on its arguments. It can miss writes inside scripts or commands it does not recognize. It does not check the filesystem to confirm the write.
 
+## Daily brief
+
+Run `recap` with no subcommand to scan the past day of Claude Code, Codex, Pi, and Gemini CLI sessions for questions you asked about unfamiliar things. It sends the top exchanges to the first inference CLI it finds (`claude`, `codex`, `pi`, or `gemini`) and writes a dated Markdown brief to `~/.claude/morning-recap/`. `recap --raw --days 3` prints the scored candidates as JSON without calling a model. [Daily brief](docs/daily-brief.md)
+
 ## Where this is going
 
 We want to add checks that evaluate a session and a shared timeline for several sessions from a group of agents. Both are directions for future work.
 
 ## Privacy
 
-`recap trace` reads the transcript locally and calls no model. Static exports use no network. `--serve` listens only on `127.0.0.1`.
+`recap trace` reads the transcript locally and calls no model. The daily brief sends its top redacted exchanges to the inference CLI it picks. Static exports use no network. `--serve` listens only on `127.0.0.1`.
 
 Recap replaces common secrets with `[REDACTED]` by default. The patterns cover Stripe, OpenAI, and Anthropic-style keys, GitHub, Slack, AWS, and Google tokens, JWTs, bearer headers, `key: <value>` forms, private key blocks, and long hex strings. Other sensitive text may still appear in the output. Review an exported trace before sharing it. [Redaction patterns](engine/redact.go)
 
