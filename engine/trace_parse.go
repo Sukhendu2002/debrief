@@ -195,7 +195,7 @@ func (b *traceBuilder) claude(l traceLine, e traceEntry) {
 						b.emit(event)
 						break
 					}
-					event.Kind, event.Text = "other", "A picture in a format recap does not read."
+					event.Kind, event.Text = "other", "A picture in a format debrief does not read."
 					b.emit(event)
 				default:
 					event.Kind, event.Text = "other", traceDisplay(raw, b.Header.Redacted)
@@ -253,7 +253,7 @@ func (b *traceBuilder) claude(l traceLine, e traceEntry) {
 		b.emit(e)
 	case "cost-state":
 		if !b.claudeCost(l.raw, e.Source.Line) {
-			e.Kind, e.Text = "other", "Claude Code saved its cost record in a shape recap does not read."
+			e.Kind, e.Text = "other", "Claude Code saved its cost record in a shape debrief does not read."
 			b.emit(e)
 		}
 	case "progress", "file-history-snapshot", "custom-title",

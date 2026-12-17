@@ -11,14 +11,14 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/madebywelch/recap/engine"
+	"github.com/Sukhendu2002/debrief/engine"
 )
 
-const noteUsage = `Usage: recap note add <session> (--event ID | --at TIME | --range START-END) [--tag TAG]... [--author NAME] "text"
-       recap note list <session> [--format text|json]
-       recap note edit <session> <note-id> [--event ID | --at TIME | --range START-END] [--tag TAG]... [--clear-tags] [--author NAME] ["text"]
-       recap note rm <session> <note-id>
-       recap note import <session> <file>
+const noteUsage = `Usage: debrief note add <session> (--event ID | --at TIME | --range START-END) [--tag TAG]... [--author NAME] "text"
+       debrief note list <session> [--format text|json]
+       debrief note edit <session> <note-id> [--event ID | --at TIME | --range START-END] [--tag TAG]... [--clear-tags] [--author NAME] ["text"]
+       debrief note rm <session> <note-id>
+       debrief note import <session> <file>
 
 Replace <session> with --latest [--tool claude|codex|gemini] to pick a local session.
 Use --notes FILE to override where notes are stored. Mutations accept --revision N.
@@ -37,7 +37,7 @@ func runNote(args []string, stdout, stderr io.Writer) error {
 		return err
 	case "add", "list", "edit", "rm", "import":
 	default:
-		return fmt.Errorf("%w: unknown note command %q (see recap note --help)", engine.ErrNoteInput, action)
+		return fmt.Errorf("%w: unknown note command %q (see debrief note --help)", engine.ErrNoteInput, action)
 	}
 
 	flags := flag.NewFlagSet("note "+action, flag.ContinueOnError)

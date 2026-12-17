@@ -1,8 +1,8 @@
 # Daily brief
 
-`recap` scans recent Claude Code, Codex, Pi, and Gemini CLI transcripts for moments where you asked about something unfamiliar. It sends the highest-scoring exchanges to your inference CLI and writes a short Markdown brief. A typical brief explains four to six concepts you might have skimmed while an agent was working, with a rule of thumb for each.
+`debrief` scans recent Claude Code, Codex, Pi, and Gemini CLI transcripts for moments where you asked about something unfamiliar. It sends the highest-scoring exchanges to your inference CLI and writes a short Markdown brief. A typical brief explains four to six concepts you might have skimmed while an agent was working, with a rule of thumb for each.
 
-See the [README](../README.md#quick-start) to build recap. The brief also needs at least one of `claude` (Claude Code), `codex` (Codex), `pi`, or `gemini` (Gemini CLI) on your `$PATH`. [Pi](https://pi.dev)
+See the [README](../README.md#quick-start) to build debrief. The brief also needs at least one of `claude` (Claude Code), `codex` (Codex), `pi`, or `gemini` (Gemini CLI) on your `$PATH`. [Pi](https://pi.dev)
 
 ## How it works
 
@@ -24,30 +24,30 @@ See the [README](../README.md#quick-start) to build recap. The brief also needs 
    top N  →  dedup, pipe JSON + system prompt into `claude -p`, `codex exec -`, `pi -p`, or `gemini --output-format text`
               │
               ▼
-   stdout + ~/.claude/morning-recap/recap-YYYY-MM-DD.md
+   stdout + ~/.claude/debrief/debrief-YYYY-MM-DD.md
 ```
 
-Recap needs no separate API key or SDK. Inference goes through whichever official CLI you already use (`claude`, `codex`, `pi`, or `gemini`), so it inherits your auth, your model selection, and your billing.
+Debrief needs no separate API key or SDK. Inference goes through whichever official CLI you already use (`claude`, `codex`, `pi`, or `gemini`), so it inherits your auth, your model selection, and your billing.
 
 ## Usage
 
 ```sh
-recap                           # past 1 day, every tool, auto-pick inference CLI (claude, then codex, pi, and gemini)
-recap --days 3                  # 3-day window
-recap --since 2026-04-30        # absolute start date
-recap --tool claude             # only mine Claude Code sessions
-recap --tool codex              # only mine Codex sessions
-recap --tool pi                 # only mine Pi sessions
-recap --tool gemini             # only mine Gemini CLI sessions
-recap --tool both               # Claude Code + Codex, the default before Pi support
-recap --sources                 # print each tool's session directory and session counts as JSON
-recap --inference codex         # force Codex as the inference engine
-recap --inference pi            # force Pi (runs `pi -p --no-session --no-tools`)
-recap --inference gemini        # force Gemini CLI (piped headless text output)
-recap --raw                     # skip inference, print the scan envelope (scored candidates, structured signals) as JSON
-recap --top 50                  # send more candidates to inference (default 30)
-recap --no-archive              # don't write the dated markdown file
-recap --timeout 600             # raise inference timeout (default 240s)
+debrief                           # past 1 day, every tool, auto-pick inference CLI (claude, then codex, pi, and gemini)
+debrief --days 3                  # 3-day window
+debrief --since 2026-04-30        # absolute start date
+debrief --tool claude             # only mine Claude Code sessions
+debrief --tool codex              # only mine Codex sessions
+debrief --tool pi                 # only mine Pi sessions
+debrief --tool gemini             # only mine Gemini CLI sessions
+debrief --tool both               # Claude Code + Codex, the default before Pi support
+debrief --sources                 # print each tool's session directory and session counts as JSON
+debrief --inference codex         # force Codex as the inference engine
+debrief --inference pi            # force Pi (runs `pi -p --no-session --no-tools`)
+debrief --inference gemini        # force Gemini CLI (piped headless text output)
+debrief --raw                     # skip inference, print the scan envelope (scored candidates, structured signals) as JSON
+debrief --top 50                  # send more candidates to inference (default 30)
+debrief --no-archive              # don't write the dated markdown file
+debrief --timeout 600             # raise inference timeout (default 240s)
 ```
 
 ### Cron / launchd
@@ -55,14 +55,14 @@ recap --timeout 600             # raise inference timeout (default 240s)
 Schedule the brief for 7 a.m. with cron.
 
 ```cron
-0 7 * * * /Users/you/.local/bin/recap --days 1 >/dev/null 2>&1
+0 7 * * * /Users/you/.local/bin/debrief --days 1 >/dev/null 2>&1
 ```
 
-Then `cat ~/.claude/morning-recap/recap-$(date +%F).md` to read the archive.
+Then `cat ~/.claude/debrief/debrief-$(date +%F).md` to read the archive.
 
 ## Example output
 
-The first entries from a run of `recap --days 3` follow.
+The first entries from a run of `debrief --days 3` follow.
 
 > **APN and AT+CGDCONT.** A cellular modem doesn't get IP data the moment a SIM slots in. It needs an APN (Access Point Name) string that names which carrier gateway to attach to (e.g., `hologram`, `internet`, `iot.t-mobile`). Configuring it means sending the AT command `AT+CGDCONT=1,"IP","hologram"\r` over the modem's UART/serial port (context ID 1, IPv4 PDP type, APN string), then activating the PDP context with `AT+CGACT=1,1` or dialing `*99#`. AT commands are the Hayes-era control protocol every cellular modem still speaks: write `AT+CMD?\r` to query, `AT+CMD=value\r` to set, expect `OK` or `ERROR`. Rule of thumb: if the carrier dashboard shows the SIM "connected" but the device can't reach the internet, the firmware likely registered on the network for SMS/voice without ever telling the modem the APN, a common omission in closed-source firmware blobs that "just work" on consumer SIMs but break on IoT carriers.
 >
@@ -72,7 +72,7 @@ A typical run produces 4–6 such entries. Each entry ends with a machine-readab
 
 ### The engine is an importable package
 
-The scan → parse → redact → score pipeline is available through the Go package `github.com/madebywelch/recap/engine`. The CLI calls the package directly. [Engine API](../engine/engine.go)
+The scan → parse → redact → score pipeline is available through the Go package `github.com/Sukhendu2002/debrief/engine`. The CLI calls the package directly. [Engine API](../engine/engine.go)
 
 ```go
 res, err := engine.Collect(engine.Options{Days: 1, MinScore: -100})
@@ -91,13 +91,13 @@ for _, c := range res.Candidates {
 | `~/.codex/sessions/YYYY/MM/DD/*.jsonl` | Source: Codex session transcripts |
 | `~/.pi/agent/sessions/--<cwd>--/*.jsonl` | Source: Pi session transcripts (`PI_CODING_AGENT_SESSION_DIR` or `PI_CODING_AGENT_DIR/sessions` override it, as in Pi) |
 | `~/.gemini/tmp/<project>/chats/session-*.jsonl` | Gemini CLI sessions, including legacy `.json`. `GEMINI_CLI_HOME` overrides the home directory. [Recording formats](gemini-cli.md) |
-| `~/.claude/morning-recap/recap-YYYY-MM-DD.md` | Default archive directory (override with `--archive-dir`) |
+| `~/.claude/debrief/debrief-YYYY-MM-DD.md` | Default archive directory (override with `--archive-dir`) |
 
 The CLI has no config file. Use command-line flags to configure the brief.
 
 ## What it filters out
 
-Every transcript format includes a lot of machinery that isn't user input. `recap` drops:
+Every transcript format includes a lot of machinery that isn't user input. `debrief` drops:
 
 - Tool-call results (Claude masquerades these as `type: "user"` lines)
 - Sidechains and meta-injected messages (`isSidechain`, `isMeta`)
@@ -136,14 +136,14 @@ The user's message determines whether the pair can qualify. The reply can at mos
 | `assistant-thin` | -1 | Reply under 15 words |
 | `assistant-cap` | -N | Clamps the assistant bonus to the user score |
 
-`--raw` prints each signal with its side and weight, the user and assistant scores, and the total. To adjust the cutoff, run `recap --raw --days 7 --min-score -100 --top 0` and inspect candidates near your usual `--min-score`. [Engine JSON schema](engine-json.md)
+`--raw` prints each signal with its side and weight, the user and assistant scores, and the total. To adjust the cutoff, run `debrief --raw --days 7 --min-score -100 --top 0` and inspect candidates near your usual `--min-score`. [Engine JSON schema](engine-json.md)
 
 ## Limitations
 
 - Heuristics are surface-level on purpose. They read sentence openers, a few confusion phrases and error shapes, and the size of the reply. The rules miss confusion phrased as a confident statement. A yes/no status question with a long answer scores a weak 2 and relies on the model to discard it.
 - Transcript formats can change with the source CLIs. The parser tolerates unknown fields. Major format changes may require updates.
 - Claude session files can grow large (multi-MB transcripts). In a previous run, scanning over 60 sessions with `--days 7` took less than a second. The inference call usually takes longer.
-- The recap is only as good as the source material. A day spent purely typing slash commands and accepting suggestions produces a thin recap.
+- The debrief is only as good as the source material. A day spent purely typing slash commands and accepting suggestions produces a thin debrief.
 
 ## Project layout
 

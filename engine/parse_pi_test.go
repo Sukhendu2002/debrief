@@ -8,7 +8,7 @@ import (
 	"time"
 )
 
-const piFixture = "testdata/pi/--Users-dev-src-recap--/2026-11-03T09-12-04-511Z_7c1e4b2a-93d0-4f6e-8a51-2b6f0d9e4c17.jsonl"
+const piFixture = "testdata/pi/--Users-dev-src-debrief--/2026-11-03T09-12-04-511Z_7c1e4b2a-93d0-4f6e-8a51-2b6f0d9e4c17.jsonl"
 
 // The committed fixture is a synthetic Pi v3 session exercising every entry
 // type in Pi's session-format.md: system/model/thinking-level entries, a
@@ -61,7 +61,7 @@ func TestParsePiFixture(t *testing.T) {
 		if ts, _ := time.Parse(time.RFC3339Nano, w.ts); !p.Ts.Equal(ts) {
 			t.Errorf("pair %d ts = %v, want %s", i, p.Ts, w.ts)
 		}
-		if p.Tool != "pi" || p.Cwd != "/Users/dev/src/recap" || p.Session != "2026-11-03T09-12-04-511Z_7c1e4b2a-93d0-4f6e-8a51-2b6f0d9e4c17" {
+		if p.Tool != "pi" || p.Cwd != "/Users/dev/src/debrief" || p.Session != "2026-11-03T09-12-04-511Z_7c1e4b2a-93d0-4f6e-8a51-2b6f0d9e4c17" {
 			t.Errorf("pair %d metadata wrong: tool %q cwd %q session %q", i, p.Tool, p.Cwd, p.Session)
 		}
 	}
@@ -118,7 +118,7 @@ func TestCollectAndDetectSourcesIncludePi(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	piDir := filepath.Join(home, ".pi", "agent", "sessions", "--Users-dev-src-recap--")
+	piDir := filepath.Join(home, ".pi", "agent", "sessions", "--Users-dev-src-debrief--")
 	writeFile(t, filepath.Join(piDir, filepath.Base(piFixture)), string(data))
 	old := filepath.Join(piDir, "2026-01-02T08-00-00-000Z_0b5e.jsonl")
 	writeFile(t, old, string(data))

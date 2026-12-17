@@ -1,6 +1,6 @@
-# recap
+# debrief
 
-Investigate what your coding agent did and when. `recap trace` turns a Claude Code, Codex, or Gemini CLI session into a timeline of messages, thinking, tool calls, and file changes recorded or inferred from the transcript.
+Investigate what your coding agent did and when. `debrief trace` turns a Claude Code, Codex, or Gemini CLI session into a timeline of messages, thinking, tool calls, and file changes recorded or inferred from the transcript.
 
 ![Claude Code session trace with a selected time range, a summary, and filtered events](docs/images/trace.png)
 
@@ -15,20 +15,20 @@ When a run surprises you, open the trace to see what the agent was told, what it
 Build with Go 1.22 or later. Put the resulting binary in a directory on your `$PATH`.
 
 ```sh
-git clone https://github.com/madebywelch/recap.git
-cd recap
-go build -o recap .
+git clone https://github.com/Sukhendu2002/debrief.git
+cd debrief
+go build -o debrief .
 mkdir -p ~/.local/bin
-ln -s "$(pwd)/recap" ~/.local/bin/recap
+ln -s "$(pwd)/debrief" ~/.local/bin/debrief
 export PATH="$HOME/.local/bin:$PATH"
-recap trace --latest
+debrief trace --latest
 ```
 
 Open the HTML file at the printed path. `--latest` picks the most recently modified local Claude Code, Codex, or Gemini CLI transcript. Use `--tool claude`, `--tool codex`, or `--tool gemini` with `--latest` to pick a source, or pass a transcript path directly. The repository includes the session shown in the pictures. [Demo transcript](testdata/trace-demo.jsonl) · [How to rebuild the pictures](docs/readme-images.md)
 
 ```sh
-recap trace --latest --tool codex --out run.html
-recap trace testdata/trace-demo.jsonl
+debrief trace --latest --tool codex --out run.html
+debrief trace testdata/trace-demo.jsonl
 ```
 
 ## What the timeline shows
@@ -45,7 +45,7 @@ recap trace testdata/trace-demo.jsonl
 ### Output formats
 
 - **HTML** is the default. Open the self-contained page in a browser to select a time range, search events, or filter them to one file from the Files panel. Use `--out` to choose the output path.
-- **Terminal** with `--format text` prints the timeline to stdout. It uses color on a terminal unless `NO_COLOR` is set. Add `--verbose` for wall-clock times, full event details, and diffs. Add `--usage-rows` to show standalone token rows. For a paged view, run `recap trace --latest --format text | less`.
+- **Terminal** with `--format text` prints the timeline to stdout. It uses color on a terminal unless `NO_COLOR` is set. Add `--verbose` for wall-clock times, full event details, and diffs. Add `--usage-rows` to show standalone token rows. For a paged view, run `debrief trace --latest --format text | less`.
 - **JSON** with `--format json` prints the trace for use by other tools. [Trace JSON schema](docs/trace-json.md)
 - **CSV** with `--format csv` prints one row per event. [Trace CSV columns](docs/trace-csv.md)
 
@@ -55,7 +55,7 @@ The page shows pictures the agent looked at. Add `--no-images` to leave them out
 
 ![Opening lines of the terminal trace showing session totals and colored event labels](docs/images/trace-terminal.png)
 
-HTML and text default to a 12-hour US Eastern clock (EST in winter, EDT in summer). Set `--tz` to an IANA time zone such as `America/New_York`, or use `utc` or `local`. Set `--clock` to `12` or `24`. These flags override `RECAP_TZ` and `RECAP_CLOCK`. In HTML, the controls also let you switch to UTC or the browser's time zone. Use `--no-redact` to turn off secret redaction.
+HTML and text default to a 12-hour US Eastern clock (EST in winter, EDT in summer). Set `--tz` to an IANA time zone such as `America/New_York`, or use `utc` or `local`. Set `--clock` to `12` or `24`. These flags override `DEBRIEF_TZ` and `DEBRIEF_CLOCK`. In HTML, the controls also let you switch to UTC or the browser's time zone. Use `--no-redact` to turn off secret redaction.
 
 ### Exploring the HTML trace
 
@@ -78,27 +78,27 @@ Scroll the page to explore the events. The timeline and column heads stay at the
 
 ### Annotate a session
 
-Add notes to an event, a moment, or a time range. Recap saves them separately and never changes the session file. Find event IDs with `recap trace session.jsonl --format json`.
+Add notes to an event, a moment, or a time range. Debrief saves them separately and never changes the session file. Find event IDs with `debrief trace session.jsonl --format json`.
 
 ```sh
-recap note add session.jsonl --event e12 --tag review "Check this tool result"
-recap note add session.jsonl --at 1:53.5 "The approach changes here"
-recap note add session.jsonl --range 113s-2:05 "Review this interval"
-recap note list session.jsonl
-recap note edit session.jsonl NOTE_ID "Updated note"
-recap note rm session.jsonl NOTE_ID
-recap trace session.jsonl --serve
+debrief note add session.jsonl --event e12 --tag review "Check this tool result"
+debrief note add session.jsonl --at 1:53.5 "The approach changes here"
+debrief note add session.jsonl --range 113s-2:05 "Review this interval"
+debrief note list session.jsonl
+debrief note edit session.jsonl NOTE_ID "Updated note"
+debrief note rm session.jsonl NOTE_ID
+debrief trace session.jsonl --serve
 ```
 
 `--serve` prints a private loopback URL for the trace page, which can then save notes. Hover an event and choose **Add note**, choose **Note this moment** beside the timeline cursor, or select a period and choose **Note this period**. N does the same from the keyboard, and Ctrl or Cmd plus Enter saves. Notes sit under their event or as rows at their time, in a **Notes** lane on the timeline, and in a **Notes** tab beside **Files** that you can filter by text, tag, and author. Search, the kind chips, a chosen file, and a selected period hide notes like other rows. Jumping to a note inside a folded group unfolds it.
 
 ![The demo session with a period note selected on the timeline, its Notes lane, and the Notes tab open](docs/images/trace-notes.png)
 
-A page written to a file can show and add notes too, but new notes stay in that browser. Use **Download notes** and `recap note import session.jsonl FILE` to add them to the notes file. Notes also show in terminal and JSON traces. [Storage, command options, the page, and the served API](docs/trace-notes.md)
+A page written to a file can show and add notes too, but new notes stay in that browser. Use **Download notes** and `debrief note import session.jsonl FILE` to add them to the notes file. Notes also show in terminal and JSON traces. [Storage, command options, the page, and the served API](docs/trace-notes.md)
 
 ### Cost
 
-Trace shows estimated USD cost at list prices on each response, in the Cost lane, and for selected periods or files. Response costs use exact arithmetic on recorded token counts and separate fresh input, cache reads, cache writes, and output. In the events table, all costs on a page use the same number of decimal places, between two and four, based on the smallest charge. Charges below $0.0001 show as “under $0.0001”. An open response shows its parts as a table of tokens, rate, and amount. There and elsewhere, amounts show whole cents from $1, two significant digits below that, and “under $0.0001” for smaller ones. The “Where the cost went” section estimates what later responses spent re-reading tool results, messages, and context additions. When Claude Code saved its own running cost in the session file, the header shows it beside the estimate, as in “Claude Code reported $0.31, recap estimates $0.28”. The two can differ because Claude Code uses its own prices and can count requests the transcript does not show.
+Trace shows estimated USD cost at list prices on each response, in the Cost lane, and for selected periods or files. Response costs use exact arithmetic on recorded token counts and separate fresh input, cache reads, cache writes, and output. In the events table, all costs on a page use the same number of decimal places, between two and four, based on the smallest charge. Charges below $0.0001 show as “under $0.0001”. An open response shows its parts as a table of tokens, rate, and amount. There and elsewhere, amounts show whole cents from $1, two significant digits below that, and “under $0.0001” for smaller ones. The “Where the cost went” section estimates what later responses spent re-reading tool results, messages, and context additions. When Claude Code saved its own running cost in the session file, the header shows it beside the estimate, as in “Claude Code reported $0.31, debrief estimates $0.28”. The two can differ because Claude Code uses its own prices and can count requests the transcript does not show.
 
 ### Cache rebuilds
 
@@ -110,7 +110,7 @@ Trace finds every response whose cache read collapsed while its prompt did not s
 
 What it cannot show: the file records what the provider billed, not why, so the reason is inferred from timing. Requests the transcript leaves out can also use the cache. Codex models before GPT-5.6 have no fixed cache lifetime, and Gemini CLI sessions are not covered. [Detection rule, lifetimes and sources](docs/trace-json.md#cache-rebuilds)
 
-List-price estimates apply even to sessions covered by a subscription. Use `--prices prices.json` or `RECAP_PRICES` to supply your own rates. [Price table](engine/trace_prices.json) · [Overrides, attribution, and billing gaps](docs/trace-json.md#cost)
+List-price estimates apply even to sessions covered by a subscription. Use `--prices prices.json` or `DEBRIEF_PRICES` to supply your own rates. [Price table](engine/trace_prices.json) · [Overrides, attribution, and billing gaps](docs/trace-json.md#cost)
 
 ## What the transcript can show
 
@@ -122,7 +122,7 @@ List-price estimates apply even to sessions covered by a subscription. Use `--pr
 
 ## Daily brief
 
-Run `recap` with no subcommand to scan the past day of Claude Code, Codex, Pi, and Gemini CLI sessions for questions you asked about unfamiliar things. It sends the top exchanges to the first inference CLI it finds (`claude`, `codex`, `pi`, or `gemini`) and writes a dated Markdown brief to `~/.claude/morning-recap/`. `recap --raw --days 3` prints the scored candidates as JSON without calling a model. [Daily brief](docs/daily-brief.md)
+Run `debrief` with no subcommand to scan the past day of Claude Code, Codex, Pi, and Gemini CLI sessions for questions you asked about unfamiliar things. It sends the top exchanges to the first inference CLI it finds (`claude`, `codex`, `pi`, or `gemini`) and writes a dated Markdown brief to `~/.claude/debrief/`. `debrief --raw --days 3` prints the scored candidates as JSON without calling a model. [Daily brief](docs/daily-brief.md)
 
 ## Where this is going
 
@@ -130,14 +130,16 @@ We want to add checks that evaluate a session and a shared timeline for several 
 
 ## Privacy
 
-`recap trace` reads the transcript locally and calls no model. The daily brief sends its top redacted exchanges to the inference CLI it picks. Static exports use no network. `--serve` listens only on `127.0.0.1`.
+`debrief trace` reads the transcript locally and calls no model. The daily brief sends its top redacted exchanges to the inference CLI it picks. Static exports use no network. `--serve` listens only on `127.0.0.1`.
 
-Recap replaces common secrets with `[REDACTED]` by default. The patterns cover Stripe, OpenAI, and Anthropic-style keys, GitHub, Slack, AWS, and Google tokens, JWTs, bearer headers, `key: <value>` forms, private key blocks, and long hex strings. Other sensitive text may still appear in the output. Review an exported trace before sharing it. [Redaction patterns](engine/redact.go)
+Debrief replaces common secrets with `[REDACTED]` by default. The patterns cover Stripe, OpenAI, and Anthropic-style keys, GitHub, Slack, AWS, and Google tokens, JWTs, bearer headers, `key: <value>` forms, private key blocks, and long hex strings. Other sensitive text may still appear in the output. Review an exported trace before sharing it. [Redaction patterns](engine/redact.go)
 
 ## Limitations
 
-Trace supports Claude Code, Codex, and Gemini CLI. Transcript formats can change with the source CLIs, and the trace depends on what they saved. Recap skips malformed lines, and missing timestamps or unmatched results can leave gaps in the timeline.
+Trace supports Claude Code, Codex, and Gemini CLI. Transcript formats can change with the source CLIs, and the trace depends on what they saved. Debrief skips malformed lines, and missing timestamps or unmatched results can leave gaps in the timeline.
 
 ## License
+
+Debrief is a fork of [Recap](https://github.com/madebywelch/recap) by Robert Welch.
 
 [MIT](LICENSE).

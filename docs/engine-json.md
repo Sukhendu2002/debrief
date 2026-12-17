@@ -1,12 +1,12 @@
-# recap engine JSON — schema v1
+# debrief engine JSON — schema v1
 
-This is the machine contract between the recap engine and any consumer: the recap CLI's `--raw` output and the JSON encoding of [`engine.Result`](../engine/engine.go) are the same shape. A committed example lives in [`testdata/engine-v1.json`](../testdata/engine-v1.json) — byte-identical to `--raw` output for the same candidates, with `scannedAt` pinned — so a UI can develop against the file without running the engine.
+This is the machine contract between the debrief engine and any consumer: the debrief CLI's `--raw` output and the JSON encoding of [`engine.Result`](../engine/engine.go) are the same shape. A committed example lives in [`testdata/engine-v1.json`](../testdata/engine-v1.json) — byte-identical to `--raw` output for the same candidates, with `scannedAt` pinned — so a UI can develop against the file without running the engine.
 
 The version travels in the payload: `engineVersion`, stamped from `engine.Version` (currently `1.1.0`). Consumers should refuse to render payloads whose major version is newer than the one they understand. Within a major, changes are additive only (new optional fields, new signal names); breaking changes bump the major and ship with a new fixture.
 
 ## Top level: the scan envelope
 
-`recap --raw` prints one object:
+`debrief --raw` prints one object:
 
 | field | type | description |
 | --- | --- | --- |
@@ -74,7 +74,7 @@ Assistant-side signals only fire when `userScore > 0`, so a candidate with a non
 
 ## Sources envelope
 
-`recap --sources [--days N | --since DATE] [--tool …]` prints where each source's transcripts live and how many there are, without parsing any of them.
+`debrief --sources [--days N | --since DATE] [--tool …]` prints where each source's transcripts live and how many there are, without parsing any of them.
 
 ```json
 {

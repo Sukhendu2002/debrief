@@ -1,9 +1,9 @@
-// Package engine implements recap's transcript pipeline: scan local Claude
+// Package engine implements debrief's transcript pipeline: scan local Claude
 // Code, Codex, Pi and Gemini CLI session files, pair each real user message
 // with the assistant turn that answered it, redact secrets, and score each
 // pair for "learning moment" likelihood.
 //
-// The recap CLI is a thin presentation layer over this package; other
+// The debrief CLI is a thin presentation layer over this package; other
 // consumers can run the same pipeline programmatically. Collect
 // returns a Result whose JSON encoding is the versioned client contract
 // documented in docs/engine-json.md, with a committed example fixture in
@@ -21,10 +21,10 @@ import (
 // (Result.EngineVersion). Consumers use the major component as a handshake
 // and refuse payloads from a newer major than they understand. Schema changes within a major are additive; breaking
 // changes bump the major. Overridable at build time with
-// -ldflags "-X github.com/madebywelch/recap/engine.Version=…".
+// -ldflags "-X github.com/Sukhendu2002/debrief/engine.Version=…".
 var Version = "1.1.0"
 
-// Options mirrors the recap CLI flags. The zero value scans from midnight
+// Options mirrors the debrief CLI flags. The zero value scans from midnight
 // local today, reads every tool, keeps every pair that scored non-negative,
 // and returns all candidates.
 type Options struct {
@@ -96,7 +96,7 @@ type Warning struct {
 }
 
 // Collect runs the whole pipeline — scan, parse, redact, score — and returns
-// the candidates worth recapping. A tool whose scan fails is skipped with a
+// the candidates worth covering. A tool whose scan fails is skipped with a
 // Warning rather than failing the run.
 func Collect(opts Options) (Result, error) {
 	tools, err := expandTools(opts.Tool)
@@ -180,7 +180,7 @@ type Source struct {
 	RecentSessions int    `json:"recentSessions"`
 }
 
-// SourcesResult is the `recap --sources` envelope (docs/engine-json.md).
+// SourcesResult is the `debrief --sources` envelope (docs/engine-json.md).
 type SourcesResult struct {
 	Since   time.Time
 	Sources []Source

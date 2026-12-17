@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; connect-src 'self'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; base-uri 'none'">
 <meta name="color-scheme" content="light dark">
-<title>Session trace · recap</title>
+<title>Session trace · debrief</title>
 <style>
 :root {
   color-scheme: light dark;
@@ -643,7 +643,7 @@ details.breakdown summary { cursor: pointer; width: fit-content; color: var(--ac
 <main>
   <header class="top">
     <div class="identity">
-      <span class="wordmark">recap</span>
+      <span class="wordmark">debrief</span>
       <h1>Session trace</h1>
       <span id="tool-name"></span>
       <span id="cwd" class="mono"></span>
@@ -885,13 +885,13 @@ function costTable(title, entries) {
   return table;
 }
 
-// Claude Code saves its own running cost. It shows beside recap's estimate, never as a row.
+// Claude Code saves its own running cost. It shows beside debrief's estimate, never as a row.
 function reportedCostNote() {
   const reported = header.reported_cost;
   if (!reported) return null;
   const note = element("span", "metric-note");
   note.append(element("span", "reported-cost", reported.source + " reported " + money(reported.total_usd)));
-  if (header.cost?.responses_priced) note.append(", recap estimates " + money(header.cost.total));
+  if (header.cost?.responses_priced) note.append(", debrief estimates " + money(header.cost.total));
   note.title = reported.source + " saved this figure in the session file. It uses the prices Claude Code knows and can count requests the transcript does not show.";
   return note;
 }
@@ -935,14 +935,14 @@ function renderCostHeader() {
 }
 
 // Cache rebuilds: responses whose prompt cache was lost, so the context was sent again at the write
-// or full input price. Recap marks the row, says why in one sentence, and totals them in the header.
+// or full input price. Debrief marks the row, says why in one sentence, and totals them in the header.
 const rebuildWords = r => (r.partial ? "Partly rebuilt" : "Cache rebuilt") + (r.expected ? ", expected" : "");
 function rebuildMarkHTML(r) {
   return r ? '<span class="rebuild-mark' + (r.expected ? " expected" : "") + '" title="' + esc(r.sentence) + '">' + esc(rebuildWords(r)) + "</span>" : "";
 }
 function rebuildSentence(r) {
   const box = element("p", "rebuild-sentence" + (r.expected ? " expected" : ""), r.sentence);
-  const basis = r.reason === "pause" || r.reason === "prefix_changed" ? "Recap infers the reason from timing; the file records what was billed, not why." :
+  const basis = r.reason === "pause" || r.reason === "prefix_changed" ? "Debrief infers the reason from timing; the file records what was billed, not why." :
     "The file records what was billed, not why.";
   box.append(element("small", "", (r.avoidable_cost != null ? "Estimate at list prices. " : "") + basis));
   return box;
@@ -1217,7 +1217,7 @@ const kindDescriptions = {
   turn_start: "The start of a recorded turn.",
   turn_end: "The end of a recorded turn.",
   compaction: "Older material was condensed before the model read it again.",
-  other: "A record this version of recap does not read. Open the row for its type and details.",
+  other: "A record this version of debrief does not read. Open the row for its type and details.",
   notice: "A message about how the session ran.",
   context: "Something the CLI gave the model to read.",
   queue: "A message entered, left, or changed in the queue.",
@@ -1480,14 +1480,14 @@ let sortKey = null, sortDescending = true;
 const kindsShown = new Set();
 const stored = (key, fallback) => {
   try {
-    return JSON.parse(localStorage.getItem("recap-trace:" + key)) ?? fallback;
+    return JSON.parse(localStorage.getItem("debrief-trace:" + key)) ?? fallback;
   } catch {
     return fallback;
   }
 };
 const store = (key, value) => {
   try {
-    localStorage.setItem("recap-trace:" + key, JSON.stringify(value));
+    localStorage.setItem("debrief-trace:" + key, JSON.stringify(value));
   } catch {}
 };
 
@@ -3726,7 +3726,7 @@ document.addEventListener("keydown", event => {
 // the session and never change it (docs/trace-notes.md). A served page saves through notes_api,
 // the only address the page ever sends to. A static page keeps new notes in this browser.
 const noteLocal = !notesAPI;
-const noteStoreKey = "recap-notes:" + header.tool + ":" + (header.session_id || header.cwd + "@" + header.start);
+const noteStoreKey = "debrief-notes:" + header.tool + ":" + (header.session_id || header.cwd + "@" + header.start);
 const noteEvents = new Map(), noteBlocks = new Map(), noteNodes = new Map();
 const noteMac = /Mac|iPhone|iPad/.test(navigator.platform);
 const notesPanel = byID("files-panel");
@@ -3760,7 +3760,7 @@ function noteSearchValues(i) {
   return (noteEvents.get(i) ?? []).flatMap(note => [note.text, note.author || "This browser", ...(note.tags ?? [])]);
 }
 
-// Find an event note's event the way recap does: the same record, or a unique moved copy of it.
+// Find an event note's event the way debrief does: the same record, or a unique moved copy of it.
 function resolveLocalNote(note) {
   const item = {...note, offset_ms: note.anchor.offset_ms ?? null, local: true};
   if (note.anchor.kind !== "event") return item;
@@ -3800,7 +3800,7 @@ function writeLocalNotes(list) {
   try {
     localStorage.setItem(noteStoreKey, JSON.stringify({schema: 1, notes: list}));
   } catch {
-    throw new Error("This browser would not store the note. Run recap trace with --serve to save it to the notes file.");
+    throw new Error("This browser would not store the note. Run debrief trace with --serve to save it to the notes file.");
   }
 }
 
@@ -3852,7 +3852,7 @@ async function changeNote(method, id, fields) {
       return id ?? notes.find(note => !before.has(note.id))?.id;
     }
     if (reply.status !== 409) throw new Error(reply.data?.message || "Saving failed with HTTP " + reply.status + ".");
-    // Someone else saved first, perhaps recap note on the command line. Take their notes, then apply this change again.
+    // Someone else saved first, perhaps debrief note on the command line. Take their notes, then apply this change again.
     await refreshNotes();
     if (id && !notes.some(note => note.id === id)) throw new Error("This note was deleted somewhere else.");
   }
@@ -3867,7 +3867,7 @@ async function notesRequest(method, path, body) {
       headers: body ? {"Content-Type": "application/json"} : {}, body: body ? JSON.stringify(body) : undefined
     });
   } catch {
-    throw new Error("Could not reach recap. Check that recap trace --serve is still running.");
+    throw new Error("Could not reach debrief. Check that debrief trace --serve is still running.");
   }
   let data = null;
   try {
@@ -3959,7 +3959,7 @@ function noteCard(note) {
   meta.append(info);
   if (note.readonly) {
     const fixed = element("span", "note-readonly", "In the notes file");
-    fixed.title = "Serve the page with recap trace --serve to change notes saved in the notes file.";
+    fixed.title = "Serve the page with debrief trace --serve to change notes saved in the notes file.";
     meta.append(fixed);
   } else {
     const actions = element("span", "note-actions");
@@ -4523,12 +4523,12 @@ notesView.id = "notes-view";
 notesView.setAttribute("role", "tabpanel");
 if (noteLocal) {
   const local = element("p", "notes-local", "Notes here live in this browser only. Run ");
-  local.append(element("code", "", "recap trace <session> --serve"), " to save them to the notes file.");
+  local.append(element("code", "", "debrief trace <session> --serve"), " to save them to the notes file.");
   notesView.append(local);
   const download = element("button", "", "Download notes");
   download.type = "button";
   download.id = "notes-download";
-  download.title = "A file in the notes file's format, for recap note import";
+  download.title = "A file in the notes file's format, for debrief note import";
   download.addEventListener("click", downloadNotes);
   byID("files-count").after(download);
 }
@@ -4651,7 +4651,7 @@ document.body.append(noteToast);
 
 for (const control of [clockFormat, clockZone]) control.addEventListener("change", () => renderNotes());
 if (notesAPI) {
-  // Pick up notes written elsewhere, for example with recap note, when the page comes back into view.
+  // Pick up notes written elsewhere, for example with debrief note, when the page comes back into view.
   window.addEventListener("focus", () => {
     if (!noteBusy) refreshNotes().catch(() => {});
   });

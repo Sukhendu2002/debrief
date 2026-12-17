@@ -175,7 +175,7 @@ func traceSummaryWithPaths(e TraceEvent, showPath func(string) string) string {
 	case "context", "queue":
 		return traceFirstLine(e.Summary)
 	case "other":
-		return "Record this version of recap does not read"
+		return "Record this version of debrief does not read"
 	case "session_start":
 		return "Session started"
 	case "turn_context":
@@ -508,7 +508,7 @@ func (clock TraceClock) WriteTextWithUsageRows(w io.Writer, trace Trace, verbose
 	if cwd == "" {
 		cwd = "unavailable"
 	}
-	fmt.Fprintf(out, "recap trace · %s · %s\n", prompt, traceTerminal(models))
+	fmt.Fprintf(out, "debrief trace · %s · %s\n", prompt, traceTerminal(models))
 	fmt.Fprintf(out, "%s · %s · %s\n", traceTerminal(start), traceDuration(h.DurationMS), traceTerminal(cwd))
 	fmt.Fprintf(out, "%d %s · %d %s · %d %s (%d failed)\n",
 		h.Prompts, traceNoun(h.Prompts, "prompt"), h.Responses, traceNoun(h.Responses, "response"),

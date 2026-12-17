@@ -6,7 +6,7 @@ demo=testdata/trace-demo.jsonl
 long=testdata/trace-long.jsonl
 images="$PWD/docs/images"
 work=$(mktemp -d)
-session="$(agent-browser session id --scope worktree --prefix recap-images)-$$"
+session="$(agent-browser session id --scope worktree --prefix debrief-images)-$$"
 browser() { agent-browser --session "$session" "$@"; }
 server=
 cleanup() {
@@ -16,10 +16,10 @@ cleanup() {
 }
 trap cleanup EXIT
 
-go build -o "$work/recap" .
-trace=("$work/recap" trace "$demo" --tz America/New_York --clock 12)
+go build -o "$work/debrief" .
+trace=("$work/debrief" trace "$demo" --tz America/New_York --clock 12)
 "${trace[@]}" --out "$work/trace.html"
-"$work/recap" trace "$long" --tz America/New_York --clock 12 --out "$work/trace-long.html"
+"$work/debrief" trace "$long" --tz America/New_York --clock 12 --out "$work/trace-long.html"
 
 browser open about:blank
 browser set media light
@@ -70,9 +70,9 @@ browser click '#expand-diffs'
 browser wait --fn 'document.querySelector("#events .event:not([hidden]) .diff-line.add") !== null'
 browser screenshot "$work/trace-files.png"
 
-# Notes: written with recap note, then read and selected on the served page.
+# Notes: written with debrief note, then read and selected on the served page.
 notes="$work/notes.json"
-note() { "$work/recap" note add "$demo" --notes "$notes" "$@" >/dev/null; }
+note() { "$work/debrief" note add "$demo" --notes "$notes" "$@" >/dev/null; }
 note --event e5 --author Robert "States the plan before running anything."
 note --event e11 --tag failure --author Robert $'The first run fails before any HTTP code.\nThe nil slice is the real cause, not the handler.'
 note --range 1:27-2:20 --tag fix --author Robert "The fix lands in this stretch: one edit, then a green store test."
@@ -91,7 +91,7 @@ browser screenshot "$work/trace-notes.png"
 kill "$server"
 server=
 
-# Capture stdout on a PTY so recap emits its real ANSI colors.
+# Capture stdout on a PTY so debrief emits its real ANSI colors.
 (
   unset NO_COLOR
   python3 - "${trace[@]}" --format text >"$work/terminal.html" <<'PY'
@@ -126,8 +126,8 @@ excerpt = "".join(terminal.splitlines(keepends=True)[:29])
 colors = {"32": "#8bd49c", "33": "#efd081", "34": "#9bbcfb", "35": "#c6a7f5", "36": "#83d0d7"}
 parts = re.split(r"\x1b\[(\d+)m", excerpt)
 if len(parts) == 1:
-    sys.exit("recap did not emit terminal colors")
-print("""<!doctype html><meta charset="utf-8"><title>recap trace</title>
+    sys.exit("debrief did not emit terminal colors")
+print("""<!doctype html><meta charset="utf-8"><title>debrief trace</title>
 <style>
 body { margin: 0; background: #171924; color: #eef0f6; }
 pre { margin: 20px 26px; font: 15px/20px ui-monospace, monospace; white-space: pre-wrap; }

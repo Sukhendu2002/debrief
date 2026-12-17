@@ -12,19 +12,19 @@ import (
 	"syscall"
 	"time"
 
-	"github.com/madebywelch/recap/engine"
+	"github.com/Sukhendu2002/debrief/engine"
 )
 
 const usage = `Usage:
-  recap [options]
-  recap trace <session> [options]
-  recap note <command> <session> [options]
+  debrief [options]
+  debrief trace <session> [options]
+  debrief note <command> <session> [options]
 
 Examples:
-  recap --days 3
-  recap --raw --tool claude
-  recap trace --latest
-  recap note list session.jsonl
+  debrief --days 3
+  debrief --raw --tool claude
+  debrief trace --latest
+  debrief note list session.jsonl
 
 Daily brief options:
 `
@@ -39,7 +39,7 @@ func main() {
 		rawFlag    = flag.Bool("raw", false, "skip inference; print scored candidates as JSON")
 		minScore   = flag.Int("min-score", 2, "minimum candidate score to keep")
 		topN       = flag.Int("top", 30, "max candidates to send to inference (0 = all)")
-		archiveDir = flag.String("archive-dir", filepath.Join(os.Getenv("HOME"), ".claude", "morning-recap"), "where to write the dated markdown archive")
+		archiveDir = flag.String("archive-dir", filepath.Join(os.Getenv("HOME"), ".claude", "debrief"), "where to write the dated markdown archive")
 		noArchive  = flag.Bool("no-archive", false, "do not write the archive file")
 		timeoutSec = flag.Int("timeout", 240, "inference timeout in seconds")
 	)
@@ -55,7 +55,7 @@ func main() {
 			return
 		case "note":
 			if err := runNote(args[1:], os.Stdout, os.Stderr); err != nil {
-				fmt.Fprintf(os.Stderr, "recap: %v\n", err)
+				fmt.Fprintf(os.Stderr, "debrief: %v\n", err)
 				os.Exit(noteExitCode(err))
 			}
 			return
@@ -68,7 +68,7 @@ func main() {
 	}
 	flag.Parse()
 	if flag.NArg() > 0 {
-		fmt.Fprintf(os.Stderr, "recap: unknown argument %q (see recap --help)\n", flag.Arg(0))
+		fmt.Fprintf(os.Stderr, "debrief: unknown argument %q (see debrief --help)\n", flag.Arg(0))
 		os.Exit(2)
 	}
 
@@ -121,7 +121,7 @@ func main() {
 	}
 
 	if len(res.Candidates) == 0 {
-		fmt.Fprintln(os.Stderr, "no candidates — nothing to recap")
+		fmt.Fprintln(os.Stderr, "no candidates — nothing to debrief")
 		return
 	}
 
@@ -164,9 +164,9 @@ func archive(dir string, since time.Time, tools []string, sessions, pairs, candi
 	if err := os.MkdirAll(dir, 0o755); err != nil {
 		return err
 	}
-	name := fmt.Sprintf("recap-%s.md", time.Now().Format("2006-01-02"))
+	name := fmt.Sprintf("debrief-%s.md", time.Now().Format("2006-01-02"))
 	path := filepath.Join(dir, name)
-	header := fmt.Sprintf("# Recap %s\n\n_window: since %s | tools: %s | sessions: %d | pairs: %d | candidates: %d | inference: %s_\n\n",
+	header := fmt.Sprintf("# Debrief %s\n\n_window: since %s | tools: %s | sessions: %d | pairs: %d | candidates: %d | inference: %s_\n\n",
 		time.Now().Format("2006-01-02 15:04"),
 		since.Format("2006-01-02"),
 		strings.Join(tools, "+"),
@@ -176,6 +176,6 @@ func archive(dir string, since time.Time, tools []string, sessions, pairs, candi
 }
 
 func die(format string, a ...any) {
-	fmt.Fprintf(os.Stderr, "recap: "+format+"\n", a...)
+	fmt.Fprintf(os.Stderr, "debrief: "+format+"\n", a...)
 	os.Exit(1)
 }

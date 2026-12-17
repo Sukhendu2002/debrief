@@ -62,7 +62,7 @@ func NewTraceNotesStore(transcript string, trace Trace, override string) (TraceN
 	}
 	path := override
 	if path == "" {
-		dir := os.Getenv("RECAP_NOTES_DIR")
+		dir := os.Getenv("DEBRIEF_NOTES_DIR")
 		if dir == "" {
 			dir, err = defaultTraceNotesDir()
 			if err != nil {
@@ -111,16 +111,16 @@ func defaultTraceNotesDir() (string, error) {
 	switch runtime.GOOS {
 	case "windows":
 		dir, err := os.UserConfigDir()
-		return filepath.Join(dir, "recap", "notes"), err
+		return filepath.Join(dir, "debrief", "notes"), err
 	case "darwin":
 		home, err := os.UserHomeDir()
-		return filepath.Join(home, "Library", "Application Support", "recap", "notes"), err
+		return filepath.Join(home, "Library", "Application Support", "debrief", "notes"), err
 	default:
 		if data := os.Getenv("XDG_DATA_HOME"); filepath.IsAbs(data) {
-			return filepath.Join(data, "recap", "notes"), nil
+			return filepath.Join(data, "debrief", "notes"), nil
 		}
 		home, err := os.UserHomeDir()
-		return filepath.Join(home, ".local", "share", "recap", "notes"), err
+		return filepath.Join(home, ".local", "share", "debrief", "notes"), err
 	}
 }
 
@@ -355,7 +355,7 @@ func (s TraceNotesStore) update(revision uint64, change func([]TraceNote) ([]Tra
 }
 
 func (s TraceNotesStore) write(doc NotesDocument) error {
-	f, err := os.CreateTemp(filepath.Dir(s.path), ".recap-notes-*.tmp")
+	f, err := os.CreateTemp(filepath.Dir(s.path), ".debrief-notes-*.tmp")
 	if err != nil {
 		return err
 	}

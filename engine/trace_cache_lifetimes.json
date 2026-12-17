@@ -25,7 +25,7 @@
       "typical_min_ms": 300000,
       "source": "https://developers.openai.com/api/docs/guides/prompt-caching",
       "read": "2026-12-01",
-      "note": "No fixed lifetime. In-memory entries typically stay 5 to 10 minutes of inactivity, up to one hour. Extended retention typically keeps them about 30 minutes, up to 24 hours. Recap treats a pause of 5 minutes or more as the likely cause."
+      "note": "No fixed lifetime. In-memory entries typically stay 5 to 10 minutes of inactivity, up to one hour. Extended retention typically keeps them about 30 minutes, up to 24 hours. Debrief treats a pause of 5 minutes or more as the likely cause."
     },
     {
       "name": "Google Gemini",
@@ -33,7 +33,7 @@
       "uncovered": true,
       "source": "https://aistudio.google.com/docs/caching",
       "read": "2026-12-01",
-      "note": "Implicit caching is best effort with no guaranteed retention and no cache writes, so recap does not look for rebuilds."
+      "note": "Implicit caching is best effort with no guaranteed retention and no cache writes, so debrief does not look for rebuilds."
     }
   ]
 }
