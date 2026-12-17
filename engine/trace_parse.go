@@ -755,6 +755,8 @@ func (b *traceBuilder) messageParts(e traceEntry, parts []traceMessagePart) {
 	emit(start, len(parts))
 }
 
+// injectedPrefixes mark user-role records that the CLI or a harness wrote,
+// not the human. Matched after whitespace trimming.
 var injectedPrefixes = []string{
 	// Claude Code
 	"<system_instruction>",
@@ -871,20 +873,11 @@ func codexReasoningText(raw json.RawMessage) string {
 	if s, ok := traceString(raw); ok {
 		return s
 	}
-	var blocks []struct {
-		Type string `json:"type"`
-		Text string `json:"text"`
-	}
+	var blocks []claudeBlock
 	if json.Unmarshal(raw, &blocks) != nil {
 		return ""
 	}
-	var parts []string
-	for _, b := range blocks {
-		if b.Text != "" {
-			parts = append(parts, b.Text)
-		}
-	}
-	return strings.Join(parts, "\n")
+	return codexBlockText(blocks)
 }
 
 func traceBlockParts(raw json.RawMessage, redacted bool) []traceMessagePart {

@@ -233,28 +233,16 @@ func TestRecapCLIFlags(t *testing.T) {
 		os.Exit(0)
 	}
 	t.Setenv("HOME", t.TempDir())
-	const removed = "The daily brief was removed. Use recap trace.\n"
 	for _, tc := range []struct {
 		args   []string
 		stdout string
 		stderr string
 		code   int
 	}{
-		{nil, usage, "", 0},
 		{[]string{"--help"}, usage, "", 0},
 		{[]string{"help"}, usage, "", 0},
 		{[]string{"-h"}, usage, "", 0},
-		{[]string{"--days", "3"}, "", removed, 2},
-		{[]string{"--raw"}, "", removed, 2},
-		{[]string{"--inference", "claude"}, "", removed, 2},
-		{[]string{"--sources"}, "", removed, 2},
-		{[]string{"-since=2026-02-11"}, "", removed, 2},
-		{[]string{"--tool", "codex"}, "", removed, 2},
-		{[]string{"--min-score", "-100"}, "", removed, 2},
-		{[]string{"--top", "0"}, "", removed, 2},
-		{[]string{"--archive-dir", "archive"}, "", removed, 2},
-		{[]string{"--no-archive"}, "", removed, 2},
-		{[]string{"--timeout", "3"}, "", removed, 2},
+		{[]string{"extra"}, "", "recap: unknown argument \"extra\" (see recap --help)\n", 2},
 		{[]string{"trace", "--latest", "--tool", "pi"}, "", "recap: unknown trace tool \"pi\" (expected claude, codex or gemini)\n", 1},
 	} {
 		t.Run(strings.Join(append([]string{"recap"}, tc.args...), " "), func(t *testing.T) {
@@ -263,10 +251,25 @@ func TestRecapCLIFlags(t *testing.T) {
 			var stdout, stderr bytes.Buffer
 			command.Stdout, command.Stderr = &stdout, &stderr
 			err := command.Run()
-			if command.ProcessState.ExitCode() != tc.code || stdout.String() != tc.stdout || stderr.String() != tc.stderr {
+			// Help is the usage text followed by the daily brief flag defaults.
+			okStdout := stdout.String() == tc.stdout || tc.stdout != "" && strings.HasPrefix(stdout.String(), tc.stdout) && strings.Contains(stdout.String(), "-days")
+			if command.ProcessState.ExitCode() != tc.code || !okStdout || stderr.String() != tc.stderr {
 				t.Fatalf("run error %v, exit %d, stdout %q, stderr %q", err, command.ProcessState.ExitCode(), &stdout, &stderr)
 			}
 		})
+	}
+	command := exec.Command(os.Args[0], "-test.run=^TestRecapCLIFlags$", "--", "--raw", "--no-archive",
+		"--days", "3", "--top", "0", "--tool", "codex", "--inference", "pi", "--min-score", "-100")
+	out, err := command.Output()
+	if err != nil {
+		t.Fatal(err)
+	}
+	var object map[string]json.RawMessage
+	if err := json.Unmarshal(out, &object); err != nil {
+		t.Fatal(err)
+	}
+	if len(object) != 7 || len(object["engineVersion"]) == 0 || string(object["candidates"]) != "[]" || object["schema"] != nil {
+		t.Fatalf("plain recap no longer produces the engine envelope: %s", out)
 	}
 }
 
