@@ -12,7 +12,7 @@ When a run surprises you, open the trace to see what the agent was told, what it
 
 ## Quick start
 
-Build with Go 1.22 or later. Put the resulting binary in a directory on your `$PATH`.
+Build with Go 1.23 or later. Put the resulting binary in a directory on your `$PATH`.
 
 ```sh
 git clone https://github.com/Sukhendu2002/debrief.git
