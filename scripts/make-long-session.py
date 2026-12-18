@@ -31,7 +31,7 @@ message_counter = 0
 def next_id(kind):
     global counter
     counter += 1
-    return str(uuid.uuid5(uuid.NAMESPACE_URL, f"recap-long/{kind}/{counter}"))
+    return str(uuid.uuid5(uuid.NAMESPACE_URL, f"debrief-long/{kind}/{counter}"))
 
 
 def stamp():

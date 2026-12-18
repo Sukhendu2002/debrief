@@ -20,7 +20,7 @@ import (
 	"time"
 	"unicode/utf8"
 
-	"github.com/madebywelch/recap/engine"
+	"github.com/Sukhendu2002/debrief/engine"
 )
 
 func serveTrace(stdout io.Writer, port int, clock engine.TraceClock, trace engine.Trace, store engine.TraceNotesStore) error {

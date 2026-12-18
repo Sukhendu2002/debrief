@@ -9,13 +9,13 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/madebywelch/recap/engine"
+	"github.com/Sukhendu2002/debrief/engine"
 )
 
 const geminiFixturePath = "testdata/gemini/session-example.jsonl"
 
 func TestGeminiTraceGoldens(t *testing.T) {
-	t.Setenv("RECAP_NOTES_DIR", t.TempDir())
+	t.Setenv("DEBRIEF_NOTES_DIR", t.TempDir())
 	for _, test := range []struct {
 		format, golden string
 		flags          []string
@@ -41,7 +41,7 @@ func TestGeminiTraceGoldens(t *testing.T) {
 
 func TestGeminiBuiltBinaryNote(t *testing.T) {
 	dir := t.TempDir()
-	binary := filepath.Join(dir, "recap")
+	binary := filepath.Join(dir, "debrief")
 	if out, err := exec.Command("go", "build", "-o", binary, ".").CombinedOutput(); err != nil {
 		t.Fatalf("build: %v\n%s", err, out)
 	}
@@ -57,14 +57,14 @@ func TestGeminiBuiltBinaryNote(t *testing.T) {
 	if err := os.WriteFile(path, fixture, 0o600); err != nil {
 		t.Fatal(err)
 	}
-	t.Setenv("RECAP_NOTES_DIR", filepath.Join(dir, "notes"))
+	t.Setenv("DEBRIEF_NOTES_DIR", filepath.Join(dir, "notes"))
 	t.Setenv("GEMINI_CLI_HOME", home)
 	t.Setenv("SANDBOX", "")
 	run := func(args ...string) []byte {
 		t.Helper()
 		out, err := exec.Command(binary, args...).CombinedOutput()
 		if err != nil {
-			t.Fatalf("recap %v: %v\n%s", args, err, out)
+			t.Fatalf("debrief %v: %v\n%s", args, err, out)
 		}
 		return out
 	}

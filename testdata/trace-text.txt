@@ -1,4 +1,4 @@
-recap trace · Codex · codex-example
+debrief trace · Codex · codex-example
 2026-02-11 4:42:00 AM EST · 21s · /workspace/example
 1 prompt · 8 responses · 3 commands (1 failed)
 5 files written · 3 possible files · 1 malformed line skipped
@@ -10,7 +10,7 @@ Tokens 320 input, 54 output, 128 cached, 0 cache write, 21 reasoning, 374 total
 Estimated cost $0.00099 · list prices in USD · 2000-01-01
 Cache rebuilds · none found
 
-    +0.000s  RECORD   Record this version of recap does not read
+    +0.000s  RECORD   Record this version of debrief does not read
     +0.000s  START    Session started
     +0.100s  CONTEXT  Turn settings for codex-example
     +0.200s  ADDED    Setup given to the model
@@ -42,5 +42,5 @@ Cache rebuilds · none found
    +20.100s  END      Turn ended
    +20.400s  TURN     Model work started
    +20.500s  SETUP    Settings changed · Approval policy · never · Effort · low
-   +21.000s  RECORD   Record this version of recap does not read
+   +21.000s  RECORD   Record this version of debrief does not read
    +21.000s  END      Turn ended with an error

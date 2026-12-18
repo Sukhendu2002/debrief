@@ -7,7 +7,11 @@ on:
 
 jobs:
   test:
-    runs-on: [self-hosted, ring0, small]
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-go@v5
@@ -19,7 +23,7 @@ jobs:
       - run: go build -o /dev/null ./...
 
   browser:
-    runs-on: [self-hosted, ring0, small]
+    runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-go@v5
@@ -34,10 +38,10 @@ jobs:
           "$RUNNER_TEMP/trace-browser/node_modules/.bin/playwright" install --with-deps chromium
       - name: Test the trace page in Chromium
         run: |
-          go build -o "$RUNNER_TEMP/recap" .
-          "$RUNNER_TEMP/recap" trace testdata/trace-demo.jsonl --tz America/New_York --clock 12 --out "$RUNNER_TEMP/trace.html"
-          "$RUNNER_TEMP/recap" trace testdata/trace-long.jsonl --tz America/New_York --clock 12 --out "$RUNNER_TEMP/trace-long.html"
-          "$RUNNER_TEMP/recap" trace testdata/trace-claude-fidelity.jsonl --out "$RUNNER_TEMP/trace-fidelity.html"
-          "$RUNNER_TEMP/recap" trace testdata/gemini/session-example.jsonl --out "$RUNNER_TEMP/trace-gemini.html"
-          "$RUNNER_TEMP/recap" trace testdata/trace-codex.jsonl --out "$RUNNER_TEMP/trace-unknown.html"
-          NODE_PATH="$RUNNER_TEMP/trace-browser/node_modules" node scripts/trace-browser-test.cjs "$RUNNER_TEMP/trace.html" "$RUNNER_TEMP/trace-long.html" "$RUNNER_TEMP/trace-fidelity.html" "$RUNNER_TEMP/trace-unknown.html" "$RUNNER_TEMP/recap" "$RUNNER_TEMP/trace-gemini.html"
+          go build -o "$RUNNER_TEMP/debrief" .
+          "$RUNNER_TEMP/debrief" trace testdata/trace-demo.jsonl --tz America/New_York --clock 12 --out "$RUNNER_TEMP/trace.html"
+          "$RUNNER_TEMP/debrief" trace testdata/trace-long.jsonl --tz America/New_York --clock 12 --out "$RUNNER_TEMP/trace-long.html"
+          "$RUNNER_TEMP/debrief" trace testdata/trace-claude-fidelity.jsonl --out "$RUNNER_TEMP/trace-fidelity.html"
+          "$RUNNER_TEMP/debrief" trace testdata/gemini/session-example.jsonl --out "$RUNNER_TEMP/trace-gemini.html"
+          "$RUNNER_TEMP/debrief" trace testdata/trace-codex.jsonl --out "$RUNNER_TEMP/trace-unknown.html"
+          NODE_PATH="$RUNNER_TEMP/trace-browser/node_modules" node scripts/trace-browser-test.cjs "$RUNNER_TEMP/trace.html" "$RUNNER_TEMP/trace-long.html" "$RUNNER_TEMP/trace-fidelity.html" "$RUNNER_TEMP/trace-unknown.html" "$RUNNER_TEMP/debrief" "$RUNNER_TEMP/trace-gemini.html"

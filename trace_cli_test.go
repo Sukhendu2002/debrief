@@ -12,11 +12,11 @@ import (
 	"testing"
 	"time"
 
-	"github.com/madebywelch/recap/engine"
+	"github.com/Sukhendu2002/debrief/engine"
 )
 
 func TestTraceCLIGolden(t *testing.T) {
-	unsetTraceEnv(t, "RECAP_TZ", "RECAP_CLOCK")
+	unsetTraceEnv(t, "DEBRIEF_TZ", "DEBRIEF_CLOCK")
 	for _, tt := range []struct{ format, path string }{
 		{"json", "testdata/trace-v1.json"},
 		{"text", "testdata/trace-text.txt"},
@@ -53,7 +53,7 @@ func TestTraceCLICSV(t *testing.T) {
 }
 
 func TestTraceCLIPaths(t *testing.T) {
-	unsetTraceEnv(t, "RECAP_TZ", "RECAP_CLOCK")
+	unsetTraceEnv(t, "DEBRIEF_TZ", "DEBRIEF_CLOCK")
 	const transcript = "testdata/trace-demo.jsonl"
 	const cwd = "/home/dev/field-notes"
 	const short = "internal/store/list.go"
@@ -123,7 +123,7 @@ func TestTraceCLIPaths(t *testing.T) {
 }
 
 func TestTraceCLITextAndHTML(t *testing.T) {
-	unsetTraceEnv(t, "RECAP_TZ", "RECAP_CLOCK")
+	unsetTraceEnv(t, "DEBRIEF_TZ", "DEBRIEF_CLOCK")
 	path := "testdata/trace-codex.jsonl"
 	for _, verbose := range []bool{false, true} {
 		var out, stderr bytes.Buffer
@@ -162,7 +162,7 @@ func TestTraceCLITextAndHTML(t *testing.T) {
 }
 
 func TestTraceCLILatest(t *testing.T) {
-	unsetTraceEnv(t, "RECAP_TZ", "RECAP_CLOCK")
+	unsetTraceEnv(t, "DEBRIEF_TZ", "DEBRIEF_CLOCK")
 	home := t.TempDir()
 	t.Setenv("HOME", home)
 	t.Setenv("USERPROFILE", home)
@@ -226,9 +226,9 @@ func TestTraceCLILatest(t *testing.T) {
 	}
 }
 
-func TestRecapCLIFlags(t *testing.T) {
+func TestDebriefCLIFlags(t *testing.T) {
 	if len(os.Args) > 2 && os.Args[2] == "--" {
-		os.Args = append([]string{"recap"}, os.Args[3:]...)
+		os.Args = append([]string{"debrief"}, os.Args[3:]...)
 		main()
 		os.Exit(0)
 	}
@@ -242,11 +242,11 @@ func TestRecapCLIFlags(t *testing.T) {
 		{[]string{"--help"}, usage, "", 0},
 		{[]string{"help"}, usage, "", 0},
 		{[]string{"-h"}, usage, "", 0},
-		{[]string{"extra"}, "", "recap: unknown argument \"extra\" (see recap --help)\n", 2},
-		{[]string{"trace", "--latest", "--tool", "pi"}, "", "recap: unknown trace tool \"pi\" (expected claude, codex or gemini)\n", 1},
+		{[]string{"extra"}, "", "debrief: unknown argument \"extra\" (see debrief --help)\n", 2},
+		{[]string{"trace", "--latest", "--tool", "pi"}, "", "debrief: unknown trace tool \"pi\" (expected claude, codex or gemini)\n", 1},
 	} {
-		t.Run(strings.Join(append([]string{"recap"}, tc.args...), " "), func(t *testing.T) {
-			args := append([]string{"-test.run=^TestRecapCLIFlags$", "--"}, tc.args...)
+		t.Run(strings.Join(append([]string{"debrief"}, tc.args...), " "), func(t *testing.T) {
+			args := append([]string{"-test.run=^TestDebriefCLIFlags$", "--"}, tc.args...)
 			command := exec.Command(os.Args[0], args...)
 			var stdout, stderr bytes.Buffer
 			command.Stdout, command.Stderr = &stdout, &stderr
@@ -258,7 +258,7 @@ func TestRecapCLIFlags(t *testing.T) {
 			}
 		})
 	}
-	command := exec.Command(os.Args[0], "-test.run=^TestRecapCLIFlags$", "--", "--raw", "--no-archive",
+	command := exec.Command(os.Args[0], "-test.run=^TestDebriefCLIFlags$", "--", "--raw", "--no-archive",
 		"--days", "3", "--top", "0", "--tool", "codex", "--inference", "pi", "--min-score", "-100")
 	out, err := command.Output()
 	if err != nil {
@@ -269,7 +269,7 @@ func TestRecapCLIFlags(t *testing.T) {
 		t.Fatal(err)
 	}
 	if len(object) != 7 || len(object["engineVersion"]) == 0 || string(object["candidates"]) != "[]" || object["schema"] != nil {
-		t.Fatalf("plain recap no longer produces the engine envelope: %s", out)
+		t.Fatalf("plain debrief no longer produces the engine envelope: %s", out)
 	}
 }
 
@@ -284,7 +284,7 @@ func unsetTraceEnv(t *testing.T, names ...string) {
 }
 
 func TestTraceCLIClock(t *testing.T) {
-	unsetTraceEnv(t, "RECAP_TZ", "RECAP_CLOCK")
+	unsetTraceEnv(t, "DEBRIEF_TZ", "DEBRIEF_CLOCK")
 	t.Setenv("ZONEINFO", filepath.Join(t.TempDir(), "missing"))
 	winter := "testdata/trace-claude.jsonl"
 	summer := filepath.Join(t.TempDir(), "summer.jsonl")
@@ -316,8 +316,8 @@ func TestTraceCLIClock(t *testing.T) {
 	check(winter, "2026-02-11 4:42:00 AM EST", "4:42:15 AM EST")
 	check(summer, "2026-07-11 5:42:00 AM EDT", "5:42:15 AM EDT")
 	check(winter, "2026-02-11 09:42:00 UTC", "09:42:15 UTC", "--tz", "utc", "--clock", "24")
-	t.Setenv("RECAP_TZ", "Asia/Tokyo")
-	t.Setenv("RECAP_CLOCK", "24")
+	t.Setenv("DEBRIEF_TZ", "Asia/Tokyo")
+	t.Setenv("DEBRIEF_CLOCK", "24")
 	check(winter, "2026-02-11 18:42:00 JST", "18:42:15 JST")
 	check(winter, "2026-02-11 6:42:00 PM JST", "6:42:15 PM JST", "--clock", "12")
 	check(winter, "2026-02-11 09:42:00 UTC", "09:42:15 UTC", "--tz=utc")
@@ -337,8 +337,8 @@ func TestTraceCLIClock(t *testing.T) {
 }
 
 func TestTraceCLIRejectsInvalidClock(t *testing.T) {
-	t.Setenv("RECAP_TZ", "Wrong/Zone")
-	t.Setenv("RECAP_CLOCK", "24")
+	t.Setenv("DEBRIEF_TZ", "Wrong/Zone")
+	t.Setenv("DEBRIEF_CLOCK", "24")
 	var out, stderr bytes.Buffer
 	path := "testdata/trace-claude.jsonl"
 	if err := runTrace([]string{path}, &out, &stderr); err == nil || !strings.Contains(err.Error(), "Wrong/Zone") {
@@ -402,7 +402,7 @@ func TestTraceCLIUsageRows(t *testing.T) {
 }
 
 func TestTraceCLIPrices(t *testing.T) {
-	t.Setenv("RECAP_PRICES", "testdata/trace-test-prices.json")
+	t.Setenv("DEBRIEF_PRICES", "testdata/trace-test-prices.json")
 	override := filepath.Join(t.TempDir(), "prices.json")
 	if err := os.WriteFile(override, []byte(`{"date":"2000-01-02","sources":["example"],"models":{"codex-example":{"input":20,"cache_read":5,"output":100}}}`), 0600); err != nil {
 		t.Fatal(err)
@@ -442,10 +442,10 @@ func TestTraceCLIDatedPrices(t *testing.T) {
 	for _, useFlag := range []bool{false, true} {
 		args := []string{session, "--format", "text"}
 		if useFlag {
-			t.Setenv("RECAP_PRICES", "")
+			t.Setenv("DEBRIEF_PRICES", "")
 			args = append(args, "--prices", override)
 		} else {
-			t.Setenv("RECAP_PRICES", override)
+			t.Setenv("DEBRIEF_PRICES", override)
 		}
 		var out, stderr bytes.Buffer
 		if err := runTrace(args, &out, &stderr); err != nil {
@@ -461,7 +461,7 @@ func TestTraceCLIDatedPrices(t *testing.T) {
 
 // Pictures: JSON and CSV carry type and size, bytes only on request; the page shows them unless --no-images.
 func TestTraceCLIPictures(t *testing.T) {
-	unsetTraceEnv(t, "RECAP_TZ", "RECAP_CLOCK")
+	unsetTraceEnv(t, "DEBRIEF_TZ", "DEBRIEF_CLOCK")
 	const transcript = "testdata/trace-demo.jsonl"
 	run := func(args ...string) string {
 		t.Helper()
@@ -534,7 +534,7 @@ func TestTraceCLIPictures(t *testing.T) {
 
 // Claude Code's own cost record shows in the text header and never as a row.
 func TestTraceCLIReportedCost(t *testing.T) {
-	unsetTraceEnv(t, "RECAP_TZ", "RECAP_CLOCK")
+	unsetTraceEnv(t, "DEBRIEF_TZ", "DEBRIEF_CLOCK")
 	var out, stderr bytes.Buffer
 	if err := runTrace([]string{"testdata/trace-demo.jsonl", "--format", "text"}, &out, &stderr); err != nil {
 		t.Fatal(err)

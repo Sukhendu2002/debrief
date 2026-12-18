@@ -10,7 +10,7 @@ import (
 	"path/filepath"
 	"strings"
 
-	"github.com/madebywelch/recap/engine"
+	"github.com/Sukhendu2002/debrief/engine"
 )
 
 func runTrace(args []string, stdout, stderr io.Writer) error {
@@ -20,19 +20,19 @@ func runTrace(args []string, stdout, stderr io.Writer) error {
 	tool := flags.String("tool", "", "source with --latest: claude, codex or gemini (default all three)")
 	format := flags.String("format", "html", "output format: html, text, json or csv")
 	out := flags.String("out", "", "HTML output path (default <session>.trace.html)")
-	prices := flags.String("prices", "", "trace price list file (overrides RECAP_PRICES)")
-	notes := flags.String("notes", "", "session notes file (overrides RECAP_NOTES_DIR)")
+	prices := flags.String("prices", "", "trace price list file (overrides DEBRIEF_PRICES)")
+	notes := flags.String("notes", "", "session notes file (overrides DEBRIEF_NOTES_DIR)")
 	serve := flags.Bool("serve", false, "serve the HTML trace on 127.0.0.1 with a notes API")
 	port := flags.Int("port", 0, "listen port with --serve (default a free port)")
 	noRedact := flags.Bool("no-redact", false, "retain transcript secrets")
 	usageRows := flags.Bool("usage-rows", false, "include standalone token usage rows in text output")
 	verbose := flags.Bool("verbose", false, "include event times and full event bodies in text output")
-	zone := flags.String("tz", "America/New_York", "time zone: IANA name, utc or local (overrides RECAP_TZ)")
-	clock := flags.String("clock", "12", "clock format: 12 or 24 (overrides RECAP_CLOCK)")
+	zone := flags.String("tz", "America/New_York", "time zone: IANA name, utc or local (overrides DEBRIEF_TZ)")
+	clock := flags.String("clock", "12", "clock format: 12 or 24 (overrides DEBRIEF_CLOCK)")
 	noImages := flags.Bool("no-images", false, "leave pictures the agent looked at out of the HTML page")
 	imageData := flags.Bool("image-data", false, "include each picture's bytes as a data URI in JSON output")
 	flags.Usage = func() {
-		fmt.Fprintln(stderr, "Usage: recap trace <file> [options]\n       recap trace --latest [--tool claude|codex|gemini] [options]\n\nOptions:")
+		fmt.Fprintln(stderr, "Usage: debrief trace <file> [options]\n       debrief trace --latest [--tool claude|codex|gemini] [options]\n\nOptions:")
 		flags.PrintDefaults()
 	}
 	options, paths := traceArgs(flags, args)
@@ -43,7 +43,7 @@ func runTrace(args []string, stdout, stderr io.Writer) error {
 		return err
 	}
 	if len(paths) > 1 || *latest == (len(paths) == 1) {
-		return fmt.Errorf("trace requires one transcript path or --latest (see recap trace --help)")
+		return fmt.Errorf("trace requires one transcript path or --latest (see debrief trace --help)")
 	}
 	if *tool != "" && !*latest {
 		return fmt.Errorf("--tool requires --latest")
@@ -72,10 +72,10 @@ func runTrace(args []string, stdout, stderr io.Writer) error {
 	if *port < 0 || *port > 65535 {
 		return fmt.Errorf("--port must be between 0 and 65535")
 	}
-	if value, ok := os.LookupEnv("RECAP_TZ"); ok && !chosen["tz"] {
+	if value, ok := os.LookupEnv("DEBRIEF_TZ"); ok && !chosen["tz"] {
 		*zone = value
 	}
-	if value, ok := os.LookupEnv("RECAP_CLOCK"); ok && !chosen["clock"] {
+	if value, ok := os.LookupEnv("DEBRIEF_CLOCK"); ok && !chosen["clock"] {
 		*clock = value
 	}
 	display, err := engine.NewTraceClock(*zone, *clock)
@@ -84,7 +84,7 @@ func runTrace(args []string, stdout, stderr io.Writer) error {
 	}
 
 	if !chosen["prices"] {
-		*prices = os.Getenv("RECAP_PRICES")
+		*prices = os.Getenv("DEBRIEF_PRICES")
 	}
 	f, trace, err := openTraceSessionWithPrices(paths, *latest, *tool, *noRedact, *prices)
 	if err != nil {
@@ -205,7 +205,7 @@ func writeTraceFile(path string, source *os.File, trace engine.Trace, clock engi
 	}
 	// CreateTemp limits access to the current user (a trace can contain
 	// sensitive text even after redaction). Rename publishes a complete file.
-	f, err := os.CreateTemp(filepath.Dir(path), ".recap-trace-*.html")
+	f, err := os.CreateTemp(filepath.Dir(path), ".debrief-trace-*.html")
 	if err != nil {
 		return err
 	}

@@ -16,7 +16,7 @@ import (
 
 // TraceImage describes a picture a tool returned to the model, or one pasted
 // into a prompt. Data carries the picture as a data URI only when the caller
-// asks for it (recap trace --format json --image-data).
+// asks for it (debrief trace --format json --image-data).
 type TraceImage struct {
 	MediaType      string `json:"media_type"`
 	Bytes          int64  `json:"bytes"`
@@ -209,7 +209,7 @@ func (b *traceBuilder) attachImageNotes(event *traceEntry, id string) {
 }
 
 // TraceReportedCost is the session cost Claude Code saved for itself in its
-// `cost-state` record, shown beside recap's own estimate.
+// `cost-state` record, shown beside debrief's own estimate.
 type TraceReportedCost struct {
 	Source             string             `json:"source"`
 	TotalUSD           float64            `json:"total_usd"`

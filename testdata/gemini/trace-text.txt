@@ -1,4 +1,4 @@
-recap trace · Gemini CLI · gemini-2.5-flash
+debrief trace · Gemini CLI · gemini-2.5-flash
 2026-11-12 14:00:00 UTC · 44s · /workspace/field-guide
 2 prompts · 6 responses · 1 command (1 failed)
 1 file written · 1 possible file · 0 malformed lines skipped

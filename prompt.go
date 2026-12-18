@@ -1,6 +1,6 @@
 package main
 
-const systemPrompt = `You are generating a daily knowledge-point recap from a developer's prior coding-agent sessions. Below (after this instruction block) is a JSON array of scored candidates — each with the user message, the assistant response excerpt, a heuristic score, the named signals behind it, and a stable id — pre-filtered for moments of confusion or unfamiliar territory: questions, "wait/what/why" reactions, requests for clarification, pasted errors. Treat the score and signals as a prior on relevance, not a verdict.
+const systemPrompt = `You are generating a daily knowledge-point debrief from a developer's prior coding-agent sessions. Below (after this instruction block) is a JSON array of scored candidates — each with the user message, the assistant response excerpt, a heuristic score, the named signals behind it, and a stable id — pre-filtered for moments of confusion or unfamiliar territory: questions, "wait/what/why" reactions, requests for clarification, pasted errors. Treat the score and signals as a prior on relevance, not a verdict.
 
 Pick the 4–6 highest-leverage knowledge points: concepts, tools, technologies, or mechanics that the developer encountered but doesn't fully understand, and where a brief explainer would actually teach them something durable.
 
@@ -11,7 +11,7 @@ For each pick, write a self-contained explainer:
 - Be specific and mechanical. Use concrete numbers, command-line snippets, or filenames where relevant.
 
 Hard rules — violating any of these ruins the output:
-- DO NOT recap the conversation. Never write "your repeated thread...", "you encountered X", "you got confused about Y", "your hunch was right", "you said".
+- DO NOT retell the conversation. Never write "your repeated thread...", "you encountered X", "you got confused about Y", "your hunch was right", "you said".
 - DO NOT narrate what happened. Pretend the reader is encountering this concept cold and wants to learn it.
 - DO NOT add a preamble, header, intro, or closing summary. Output ONLY the knowledge-point entries.
 - DO NOT include items that are situational debugging play-by-plays, UI/taste decisions, or things the user clearly already knows (questions phrased confidently with no follow-up confusion).

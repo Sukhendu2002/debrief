@@ -1,6 +1,6 @@
 # Trace CSV
 
-Run `recap trace SESSION --format csv` to export one data row per JSON event in timeline order. The first row is the fixed header below. Values use standard CSV quoting. Newlines inside fields such as `files` remain inside a quoted cell. An unavailable or inapplicable value is empty. Numeric zero remains `0`. [Event and source fields](trace-json.md)
+Run `debrief trace SESSION --format csv` to export one data row per JSON event in timeline order. The first row is the fixed header below. Values use standard CSV quoting. Newlines inside fields such as `files` remain inside a quoted cell. An unavailable or inapplicable value is empty. Numeric zero remains `0`. [Event and source fields](trace-json.md)
 
 | Column | Meaning |
 | --- | --- |

@@ -10,7 +10,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/madebywelch/recap/engine"
+	"github.com/Sukhendu2002/debrief/engine"
 )
 
 func TestNoteTimes(t *testing.T) {
@@ -129,7 +129,7 @@ func TestNotePaths(t *testing.T) {
 	t.Setenv("USERPROFILE", home)
 	t.Setenv("APPDATA", filepath.Join(home, "AppData", "Roaming"))
 	t.Setenv("XDG_DATA_HOME", "")
-	t.Setenv("RECAP_NOTES_DIR", "")
+	t.Setenv("DEBRIEF_NOTES_DIR", "")
 	transcript := filepath.Join(home, ".codex", "sessions", "source.jsonl")
 	if err := os.MkdirAll(filepath.Dir(transcript), 0o700); err != nil {
 		t.Fatal(err)
@@ -149,12 +149,12 @@ func TestNotePaths(t *testing.T) {
 	if err := add("--latest", "--tool", "codex"); err != nil {
 		t.Fatal(err)
 	}
-	defaultDir := filepath.Join(home, ".local", "share", "recap", "notes")
+	defaultDir := filepath.Join(home, ".local", "share", "debrief", "notes")
 	switch runtime.GOOS {
 	case "darwin":
-		defaultDir = filepath.Join(home, "Library", "Application Support", "recap", "notes")
+		defaultDir = filepath.Join(home, "Library", "Application Support", "debrief", "notes")
 	case "windows":
-		defaultDir = filepath.Join(home, "AppData", "Roaming", "recap", "notes")
+		defaultDir = filepath.Join(home, "AppData", "Roaming", "debrief", "notes")
 	}
 	expectFile := func(path string) {
 		t.Helper()
@@ -171,10 +171,10 @@ func TestNotePaths(t *testing.T) {
 		if err := add(transcript); err != nil {
 			t.Fatal(err)
 		}
-		expectFile(filepath.Join(xdg, "recap", "notes", name))
+		expectFile(filepath.Join(xdg, "debrief", "notes", name))
 	}
 	overridden := t.TempDir()
-	t.Setenv("RECAP_NOTES_DIR", overridden)
+	t.Setenv("DEBRIEF_NOTES_DIR", overridden)
 	if err := add(transcript); err != nil {
 		t.Fatal(err)
 	}

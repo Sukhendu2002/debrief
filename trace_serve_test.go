@@ -19,16 +19,16 @@ import (
 	"testing"
 	"time"
 
-	"github.com/madebywelch/recap/engine"
+	"github.com/Sukhendu2002/debrief/engine"
 )
 
 func TestNotesBuiltBinary(t *testing.T) {
-	binary := filepath.Join(t.TempDir(), "recap")
+	binary := filepath.Join(t.TempDir(), "debrief")
 	if runtime.GOOS == "windows" {
 		binary += ".exe"
 	}
 	if out, err := exec.Command("go", "build", "-o", binary, ".").CombinedOutput(); err != nil {
-		t.Fatalf("build recap: %v\n%s", err, out)
+		t.Fatalf("build debrief: %v\n%s", err, out)
 	}
 	const fixture = "testdata/trace-codex.jsonl"
 	t.Run("cli", func(t *testing.T) {
@@ -37,7 +37,7 @@ func TestNotesBuiltBinary(t *testing.T) {
 			t.Helper()
 			out, err := exec.Command(binary, append(args, "--notes", path)...).CombinedOutput()
 			if err != nil {
-				t.Fatalf("recap %s: %v\n%s", args[0], err, out)
+				t.Fatalf("debrief %s: %v\n%s", args[0], err, out)
 			}
 			return string(out)
 		}
@@ -66,7 +66,7 @@ func TestNotesBuiltBinary(t *testing.T) {
 		} {
 			out, err := exec.Command(binary, append(append([]string{"note"}, tc.args...), "--notes", path)...).CombinedOutput()
 			var exit *exec.ExitError
-			if !errors.As(err, &exit) || exit.ExitCode() != tc.code || !bytes.HasPrefix(out, []byte("recap:")) {
+			if !errors.As(err, &exit) || exit.ExitCode() != tc.code || !bytes.HasPrefix(out, []byte("debrief:")) {
 				t.Fatalf("note %q: expected exit %d, got %v (%s)", tc.args[0], tc.code, err, out)
 			}
 		}
@@ -257,7 +257,7 @@ func testTraceNotesHTTP(t *testing.T, binary, fixture string) {
 			t.Fatal(err)
 		}
 		if err := cmd.Wait(); err != nil {
-			t.Fatalf("stop recap trace: %v (%s)", err, stderr.String())
+			t.Fatalf("stop debrief trace: %v (%s)", err, stderr.String())
 		}
 	}
 }

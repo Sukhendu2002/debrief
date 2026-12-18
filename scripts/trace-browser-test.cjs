@@ -234,16 +234,16 @@ async function test(browser, url) {
 }
 
 // The events table: columns, sorting, the outline, filters, an opened command, a picture, and notes in folded groups.
-async function testTable(browser, recap) {
-  const dir = fs.mkdtempSync(join(os.tmpdir(), "recap-table-"));
+async function testTable(browser, debrief) {
+  const dir = fs.mkdtempSync(join(os.tmpdir(), "debrief-table-"));
   const notesFile = join(dir, "notes.json");
   const html = join(dir, "trace.html");
-  const trace = JSON.parse(execFileSync(recap, ["trace", demo, "--format", "json"]));
+  const trace = JSON.parse(execFileSync(debrief, ["trace", demo, "--format", "json"]));
   // The thinking of a response with several parts, which the page groups under a response row.
   const inGroup = trace.events.find(e => e.kind === "thinking" && e.response_event &&
     trace.events.filter(o => o.response_event === e.response_event && ["thinking", "output", "tool"].includes(o.kind)).length > 2);
-  execFileSync(recap, ["note", "add", demo, "--notes", notesFile, "--event", inGroup.id, "Inside a response group"]);
-  execFileSync(recap, ["trace", demo, "--notes", notesFile, ...clockFlags, "--out", html]);
+  execFileSync(debrief, ["note", "add", demo, "--notes", notesFile, "--event", inGroup.id, "Inside a response group"]);
+  execFileSync(debrief, ["trace", demo, "--notes", notesFile, ...clockFlags, "--out", html]);
   const url = pathToFileURL(html).href;
   const page = await browser.newPage({viewport: {width: 1440, height: 900}});
   const errors = watch(page);
@@ -284,7 +284,7 @@ async function testTable(browser, recap) {
   await page.evaluate(() => window.scrollTo(0, 0));
 
   // Claude Code's own cost record shows beside the estimate and never as a row.
-  assert.match(await page.locator("#facts").textContent(), /Claude Code reported \$0\.37, recap estimates \$0\.\d+/);
+  assert.match(await page.locator("#facts").textContent(), /Claude Code reported \$0\.37, debrief estimates \$0\.\d+/);
   assert.equal(await page.locator("#events", {hasText: "Unrecognized"}).count(), 0);
 
   // Sort by a column, then back to time order.
@@ -644,15 +644,15 @@ function watch(page) {
   return errors;
 }
 
-async function serve(recap, notesFile, transcript = demo) {
-  const server = spawn(recap, ["trace", transcript, "--serve", "--notes", notesFile, ...clockFlags], {stdio: ["ignore", "pipe", "inherit"]});
+async function serve(debrief, notesFile, transcript = demo) {
+  const server = spawn(debrief, ["trace", transcript, "--serve", "--notes", notesFile, ...clockFlags], {stdio: ["ignore", "pipe", "inherit"]});
   const url = await new Promise((done, fail) => {
     let out = "";
     server.stdout.on("data", chunk => {
       out += chunk;
       if (out.includes("\n")) done(out.split("\n")[0].trim());
     });
-    server.on("exit", code => fail(new Error("recap trace --serve exited with " + code)));
+    server.on("exit", code => fail(new Error("debrief trace --serve exited with " + code)));
   });
   return {server, url};
 }
@@ -677,10 +677,10 @@ async function checkLanes(page) {
 const savedNotes = file => JSON.parse(fs.readFileSync(file, "utf8")).notes;
 const editorClosed = page => page.waitForFunction(() => !document.querySelector(".note-editor"));
 
-async function testServedNotes(browser, recap) {
-  const dir = fs.mkdtempSync(join(os.tmpdir(), "recap-notes-"));
+async function testServedNotes(browser, debrief) {
+  const dir = fs.mkdtempSync(join(os.tmpdir(), "debrief-notes-"));
   const notesFile = join(dir, "notes.json");
-  const {server, url} = await serve(recap, notesFile);
+  const {server, url} = await serve(debrief, notesFile);
   const page = await browser.newPage({viewport: {width: 1440, height: 900}});
   const errors = watch(page);
   try {
@@ -779,7 +779,7 @@ async function testServedNotes(browser, recap) {
     assert.equal(saved[1].text, "The brief changes here: keep insertion order");
 
     // A note added from the command line while the page is open survives a save from the page.
-    const cli = execFileSync(recap, ["note", "add", demo, "--notes", notesFile, "--at", "0:30", "--author", "Automated check", "From the command line"]).toString().trim();
+    const cli = execFileSync(debrief, ["note", "add", demo, "--notes", notesFile, "--at", "0:30", "--author", "Automated check", "From the command line"]).toString().trim();
     const output = events.findIndex(e => e.kind === "output" && e.offset_ms > 300000);
     await page.locator(`#events [data-index="${output}"]`).focus();
     await page.keyboard.press("n");
@@ -857,17 +857,17 @@ async function testNoteFilters(page, events, header) {
 }
 
 // A static file keeps notes in this browser, and its download imports into the notes file.
-async function testStaticNotes(browser, recap) {
-  const dir = fs.mkdtempSync(join(os.tmpdir(), "recap-static-notes-"));
+async function testStaticNotes(browser, debrief) {
+  const dir = fs.mkdtempSync(join(os.tmpdir(), "debrief-static-notes-"));
   const notesFile = join(dir, "notes.json");
   const html = join(dir, "trace.html");
-  execFileSync(recap, ["trace", demo, "--notes", notesFile, ...clockFlags, "--out", html]);
+  execFileSync(debrief, ["trace", demo, "--notes", notesFile, ...clockFlags, "--out", html]);
   const page = await browser.newPage({viewport: {width: 1440, height: 900}});
   const errors = watch(page);
   await page.goto(pathToFileURL(html).href);
   const {events} = JSON.parse(await page.locator("#trace-data").textContent());
   await page.locator("#notes-tab").click();
-  assert.match(await page.locator(".notes-local").textContent(), /^Notes here live in this browser only\. Run recap trace <session> --serve to save them to the notes file\.$/);
+  assert.match(await page.locator(".notes-local").textContent(), /^Notes here live in this browser only\. Run debrief trace <session> --serve to save them to the notes file\.$/);
   const read = events.findIndex(e => e.call?.name === "Read");
   await page.locator(`#events [data-index="${read}"]`).focus();
   await page.keyboard.press("n");
@@ -887,9 +887,9 @@ async function testStaticNotes(browser, recap) {
   const [download] = await Promise.all([page.waitForEvent("download"), page.locator("#notes-download").click()]);
   const file = join(dir, "download.json");
   await download.saveAs(file);
-  const imported = execFileSync(recap, ["note", "import", demo, file, "--notes", notesFile]).toString();
+  const imported = execFileSync(debrief, ["note", "import", demo, file, "--notes", notesFile]).toString();
   assert.equal(imported, "Imported 2 notes. Skipped 0 already saved.\n");
-  const trace = JSON.parse(execFileSync(recap, ["trace", demo, "--notes", notesFile, "--format", "json"]));
+  const trace = JSON.parse(execFileSync(debrief, ["trace", demo, "--notes", notesFile, "--format", "json"]));
   assert.deepEqual(trace.notes.map(note => [note.anchor.kind, note.event_id ?? null, note.text]), [
     ["event", events[read].id, "Reads the test first\nthen the code"], ["period", null, "A quiet stretch"]]);
   assert.ok(trace.notes.every(note => note.author.trim() && !note.orphaned));
@@ -899,24 +899,24 @@ async function testStaticNotes(browser, recap) {
 
 // Notes on the rows main's fidelity fixture adds: a folded "Context added" row, a queue row,
 // and a response carrying its token line.
-async function testJoinedNotes(browser, recap) {
+async function testJoinedNotes(browser, debrief) {
   const fidelity = resolve(__dirname, "../testdata/trace-claude-fidelity.jsonl");
-  const dir = fs.mkdtempSync(join(os.tmpdir(), "recap-joined-notes-"));
+  const dir = fs.mkdtempSync(join(os.tmpdir(), "debrief-joined-notes-"));
   const notesFile = join(dir, "notes.json");
   const html = join(dir, "trace.html");
-  const trace = JSON.parse(execFileSync(recap, ["trace", fidelity, "--notes", notesFile, "--format", "json"]));
+  const trace = JSON.parse(execFileSync(debrief, ["trace", fidelity, "--notes", notesFile, "--format", "json"]));
   const eventID = (line, kind) => trace.events.find(e => e.source.line === line && e.kind === kind).id;
   const ids = {
     folded: eventID(2, "context"), attachment: eventID(5, "context"), queue: eventID(16, "queue"),
     response: eventID(17, "output"), usage: eventID(22, "usage"), foldedUsage: eventID(15, "usage"),
   };
-  const add = (id, text) => execFileSync(recap, ["note", "add", fidelity, "--notes", notesFile, "--event", id, text]);
+  const add = (id, text) => execFileSync(debrief, ["note", "add", fidelity, "--notes", notesFile, "--event", id, text]);
   add(ids.folded, "On the folded row");
   add(ids.attachment, "On the attached file");
   add(ids.queue, "On the queue");
   add(ids.response, "On the response");
   add(ids.usage, "On a token row");
-  execFileSync(recap, ["trace", fidelity, "--notes", notesFile, "--out", html]);
+  execFileSync(debrief, ["trace", fidelity, "--notes", notesFile, "--out", html]);
   const page = await browser.newPage({viewport: {width: 1440, height: 900}});
   const errors = watch(page);
   await page.goto(pathToFileURL(html).href);
@@ -1080,12 +1080,12 @@ async function testGemini(browser, url) {
   await page.close();
 }
 
-async function testGeminiNotes(browser, recap) {
+async function testGeminiNotes(browser, debrief) {
   const transcript = resolve(__dirname, "../testdata/gemini/session-example.jsonl");
-  const dir = fs.mkdtempSync(join(os.tmpdir(), "recap-gemini-notes-"));
+  const dir = fs.mkdtempSync(join(os.tmpdir(), "debrief-gemini-notes-"));
   const notesFile = join(dir, "notes.json");
   const html = join(dir, "trace.html");
-  const {server, url} = await serve(recap, notesFile, transcript);
+  const {server, url} = await serve(debrief, notesFile, transcript);
   const page = await browser.newPage({viewport: {width: 1440, height: 900}});
   const errors = watch(page);
   const text = "Review the checklist edit.";
@@ -1110,7 +1110,7 @@ async function testGeminiNotes(browser, recap) {
     const [saved] = savedNotes(notesFile);
     assert.equal(saved.anchor.source.part, events[index].source.part);
     assert.equal(saved.anchor.event_kind, "write");
-    execFileSync(recap, ["trace", transcript, "--notes", notesFile, "--out", html]);
+    execFileSync(debrief, ["trace", transcript, "--notes", notesFile, "--out", html]);
     await page.goto(pathToFileURL(html).href);
     await checkNote();
     assert.deepEqual(errors, []);
@@ -1256,16 +1256,16 @@ async function testCost(browser, url, unknownURL) {
 }
 
 // Cost and notes on one page: lane order, notes under "Most expensive first", and the selected-period line.
-async function testCostWithNotes(browser, recap) {
+async function testCostWithNotes(browser, debrief) {
   const long = resolve(__dirname, "../testdata/trace-long.jsonl");
-  const dir = fs.mkdtempSync(join(os.tmpdir(), "recap-cost-notes-"));
+  const dir = fs.mkdtempSync(join(os.tmpdir(), "debrief-cost-notes-"));
   const notesFile = join(dir, "notes.json");
   const html = join(dir, "trace.html");
-  const add = (where, text) => execFileSync(recap, ["note", "add", long, "--notes", notesFile, ...where, text]);
+  const add = (where, text) => execFileSync(debrief, ["note", "add", long, "--notes", notesFile, ...where, text]);
   add(["--event", "e11"], "On a priced call");
   add(["--at", "6:00"], "A moment");
   add(["--range", "14:00-18:00"], "A period");
-  execFileSync(recap, ["trace", long, "--notes", notesFile, ...clockFlags, "--out", html]);
+  execFileSync(debrief, ["trace", long, "--notes", notesFile, ...clockFlags, "--out", html]);
   const page = await browser.newPage({viewport: {width: 1440, height: 900}});
   const errors = watch(page);
   await page.goto(pathToFileURL(html).href + "#range=780000-1140000");
@@ -1313,14 +1313,14 @@ async function testCostWithNotes(browser, recap) {
   await page.close();
 }
 
-async function testRuntimeFacts(browser, recap) {
+async function testRuntimeFacts(browser, debrief) {
   const page = await browser.newPage({viewport: {width: 1440, height: 900}});
   const errors = watch(page);
-  const temp = fs.mkdtempSync(join(os.tmpdir(), "recap-runtime-"));
+  const temp = fs.mkdtempSync(join(os.tmpdir(), "debrief-runtime-"));
   const openFixture = async name => {
     const input = resolve(__dirname, "../testdata/trace-" + name + ".jsonl");
     const output = join(temp, name + ".html");
-    execFileSync(recap, ["trace", input, "--out", output, "--notes", join(temp, "notes.json")]);
+    execFileSync(debrief, ["trace", input, "--out", output, "--notes", join(temp, "notes.json")]);
     await page.goto(pathToFileURL(output).href);
   };
   try {
@@ -1361,7 +1361,7 @@ async function testRuntimeFacts(browser, recap) {
 async function main() {
   const started = Date.now();
   const [url, longURL, fidelityURL, unknownURL] = process.argv.slice(2, 6).map(file => pathToFileURL(resolve(file)).href);
-  const recap = process.argv[6] && resolve(process.argv[6]);
+  const debrief = process.argv[6] && resolve(process.argv[6]);
   const geminiURL = process.argv[7] && pathToFileURL(resolve(process.argv[7])).href;
   // CHROME_BIN wins, then a system Chrome, then Playwright's own Chromium.
   const chrome = process.env.CHROME_BIN || (fs.existsSync("/usr/bin/google-chrome") ? "/usr/bin/google-chrome" : undefined);
@@ -1372,14 +1372,14 @@ async function main() {
     if (fidelityURL) await testFidelity(browser, fidelityURL);
     if (geminiURL) await testGemini(browser, geminiURL);
     await testCost(browser, longURL ?? url, unknownURL);
-    if (recap) {
-      await testTable(browser, recap);
-      await testRuntimeFacts(browser, recap);
-      await testServedNotes(browser, recap);
-      await testStaticNotes(browser, recap);
-      await testJoinedNotes(browser, recap);
-      await testCostWithNotes(browser, recap);
-      if (geminiURL) await testGeminiNotes(browser, recap);
+    if (debrief) {
+      await testTable(browser, debrief);
+      await testRuntimeFacts(browser, debrief);
+      await testServedNotes(browser, debrief);
+      await testStaticNotes(browser, debrief);
+      await testJoinedNotes(browser, debrief);
+      await testCostWithNotes(browser, debrief);
+      if (geminiURL) await testGeminiNotes(browser, debrief);
     }
     console.log("Browser test passed in " + ((Date.now() - started) / 1000).toFixed(1) + " s");
   } finally {
